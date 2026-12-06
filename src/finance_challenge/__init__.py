@@ -7,6 +7,8 @@ from .recommendations import Action, Recommendation, RecommendationInput, Resear
 from .macro import AssetClass, AssetClassImplication, MacroOutlook, derive_asset_class_implications
 from .extraction import Evidence, ExtractedHolding, FinancialExtraction, build_extraction_prompt, validate_extraction
 from .letter import LetterEvidencePack, build_letter_prompt
+from .ai import MockTextGenerator, TextGenerator, generate_with_optional_model
+from .rendering import render_letter_html
 
 __all__ = [
     "DataQualityIssue",
@@ -17,6 +19,8 @@ __all__ = [
     "ExtractedHolding",
     "FinancialExtraction",
     "LetterEvidencePack",
+    "MockTextGenerator",
+    "TextGenerator",
     "EquityPosition",
     "EquityPriceImpact",
     "Holding",
@@ -31,6 +35,8 @@ __all__ = [
     "derive_asset_class_implications",
     "build_extraction_prompt",
     "build_letter_prompt",
+    "generate_with_optional_model",
+    "render_letter_html",
     "validate_extraction",
     "calculate_price_return",
     "validate_snapshot",
