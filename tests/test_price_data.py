@@ -5,6 +5,7 @@ from pathlib import Path
 from finance_challenge.price_data import (
     EquityPosition,
     assess_equity_price_coverage,
+    calculate_constant_quantity_impacts,
     load_price_snapshots,
 )
 
@@ -39,6 +40,16 @@ class PriceDataTests(unittest.TestCase):
 
         self.assertEqual(coverage.available, ())
         self.assertEqual(coverage.missing_assets, ("UNKNOWN",))
+
+    def test_calculates_constant_quantity_price_impact(self):
+        path = Path(__file__).parents[1] / "inputs/original/profitability_calc_wip.csv"
+        position = (EquityPosition("LREN3", Decimal("1642"), Decimal("27812.04")),)
+
+        impact = calculate_constant_quantity_impacts(position, load_price_snapshots(path))[0]
+
+        self.assertEqual(impact.previous_value, Decimal("25533.10"))
+        self.assertEqual(impact.current_value, Decimal("27815.48"))
+        self.assertEqual(impact.absolute_change, Decimal("2282.38"))
 
 
 if __name__ == "__main__":
