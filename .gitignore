@@ -5,3 +5,6 @@ dist/
 build/
 *.egg-info/
 work/
+.env
+.env.*
+!.env.example
