@@ -5,6 +5,7 @@ from decimal import Decimal
 from pathlib import Path
 
 from finance_challenge.extraction import Evidence
+from finance_challenge.ai import OpenAIResponsesTextGenerator, generate_with_optional_model
 from finance_challenge.letter import LetterEvidencePack, build_letter_prompt
 from finance_challenge.macro import MacroOutlook, derive_asset_class_implications
 from finance_challenge.price_data import (
@@ -65,6 +66,17 @@ def main():
         limitations=("This is not a total portfolio return.", "Fund and fixed-income monthly valuations are unavailable."),
         evidence=evidence,
     ))
+    generator = OpenAIResponsesTextGenerator.from_environment()
+    model_error = None
+    try:
+        model_output = generate_with_optional_model(prompt, generator)
+    except Exception as exc:  # pragma: no cover - exercised only in live environments
+        model_output = None
+        model_error = type(exc).__name__
+    if model_output:
+        work_dir = ROOT / "work"
+        work_dir.mkdir(exist_ok=True)
+        (work_dir / "live_model_response.txt").write_text(model_output, encoding="utf-8")
     result = {
         "status": "ok",
         "coverage_missing_assets": list(coverage.missing_assets),
@@ -72,7 +84,13 @@ def main():
         "constant_quantity_proxy_brl": str(sum((item.absolute_change for item in impacts), Decimal("0"))),
         "recommendation_actions": [item.action.value for item in recommendations],
         "prompt_ready": bool(prompt),
-        "model_call": "skipped: OPENAI_API_KEY is not configured",
+        "model_call": (
+            "completed" if model_output
+            else f"failed: {model_error}" if model_error
+            else "skipped: OPENAI_API_KEY is not configured"
+        ),
+        "model_response_chars": len(model_output) if model_output else 0,
+        "model_error": model_error,
     }
     print(json.dumps(result, ensure_ascii=False, indent=2))
 

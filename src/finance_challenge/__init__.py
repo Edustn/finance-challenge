@@ -7,7 +7,7 @@ from .recommendations import Action, Recommendation, RecommendationInput, Resear
 from .macro import AssetClass, AssetClassImplication, MacroOutlook, derive_asset_class_implications
 from .extraction import Evidence, ExtractedHolding, FinancialExtraction, build_extraction_prompt, validate_extraction
 from .letter import LetterEvidencePack, build_letter_prompt
-from .ai import MockTextGenerator, TextGenerator, generate_with_optional_model
+from .ai import MockTextGenerator, OpenAIResponsesTextGenerator, TextGenerator, generate_with_optional_model
 from .rendering import render_letter_html
 
 __all__ = [
@@ -20,6 +20,7 @@ __all__ = [
     "FinancialExtraction",
     "LetterEvidencePack",
     "MockTextGenerator",
+    "OpenAIResponsesTextGenerator",
     "TextGenerator",
     "EquityPosition",
     "EquityPriceImpact",

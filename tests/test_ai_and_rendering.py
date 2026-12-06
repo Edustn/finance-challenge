@@ -1,6 +1,9 @@
 import unittest
 
-from finance_challenge.ai import MockTextGenerator, generate_with_optional_model
+import os
+from unittest.mock import patch
+
+from finance_challenge.ai import MockTextGenerator, OpenAIResponsesTextGenerator, generate_with_optional_model
 from finance_challenge.rendering import render_letter_html
 
 
@@ -13,6 +16,10 @@ class AiAndRenderingTests(unittest.TestCase):
             generate_with_optional_model("prompt", MockTextGenerator("draft")),
             "draft",
         )
+
+    def test_live_adapter_is_optional_without_environment_key(self):
+        with patch.dict(os.environ, {}, clear=True):
+            self.assertIsNone(OpenAIResponsesTextGenerator.from_environment())
 
     def test_rendering_escapes_user_fields(self):
         html = render_letter_html("Olá <cliente>", "<p>Resumo</p>", "A & B", "07/05/2025")
