@@ -32,3 +32,18 @@ Run the tests with:
 ```bash
 python -m unittest discover -s tests -v
 ```
+
+## Optional local API for Rivet
+
+The Rivet project is a visual companion. To experiment with a live localhost
+connection, start the standard-library API in one terminal:
+
+```bash
+PYTHONPATH=src python scripts/local_api.py
+```
+
+Then check `http://127.0.0.1:8000/health` and configure Rivet's HTTP request
+node to `POST http://127.0.0.1:8000/run-case` with `{}`. The endpoint runs the
+deterministic pipeline by default; model calls are opt-in with
+`{"use_model": true}` and require the local `OPENAI_API_KEY` environment
+variable. The Rivet artifact itself is in `workflow/revised_workflow.rivet-project`.

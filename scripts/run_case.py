@@ -20,7 +20,7 @@ from finance_challenge.recommendations import RecommendationInput, ResearchSigna
 ROOT = Path(__file__).parents[1]
 
 
-def main():
+def build_case_result(*, use_model: bool = True):
     positions = (
         EquityPosition("LREN3", Decimal("1642"), Decimal("27812.04")),
         EquityPosition("MRFG3", Decimal("1504"), Decimal("15432.89")),
@@ -66,7 +66,7 @@ def main():
         limitations=("This is not a total portfolio return.", "Fund and fixed-income monthly valuations are unavailable."),
         evidence=evidence,
     ))
-    generator = OpenAIResponsesTextGenerator.from_environment()
+    generator = OpenAIResponsesTextGenerator.from_environment() if use_model else None
     model_error = None
     try:
         model_output = generate_with_optional_model(prompt, generator)
@@ -77,7 +77,7 @@ def main():
         work_dir = ROOT / "work"
         work_dir.mkdir(exist_ok=True)
         (work_dir / "live_model_response.txt").write_text(model_output, encoding="utf-8")
-    result = {
+    return {
         "status": "ok",
         "coverage_missing_assets": list(coverage.missing_assets),
         "equity_positions_processed": len(impacts),
@@ -92,7 +92,8 @@ def main():
         "model_response_chars": len(model_output) if model_output else 0,
         "model_error": model_error,
     }
-    print(json.dumps(result, ensure_ascii=False, indent=2))
+def main():
+    print(json.dumps(build_case_result(), ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":
