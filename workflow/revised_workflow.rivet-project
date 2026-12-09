@@ -149,20 +149,19 @@ data:
           visualData: 461.8280030057738/950.0322377050547/280/13//
         '[IWXX4pkv-TESkjtTRysc8]:text "Text"':
           data:
-            text: C:\Users\blope\Downloads\XP Challenge v2\Input\XP - Albert's risk
-              profile.txt
+            text: inputs/original/XP - Albert's risk profile.txt
           outgoingConnections:
             - output->"Read File" IRmu11M52SqjpMUwMzkU3/path
           visualData: 12.255395731810163/952.5953499889117/330/13//
         '[JQcM76mHxEdGnPnpnh1Kg]:text "Text"':
           data:
-            text: C:\Users\blope\Downloads\XP Challenge v2\Input\XP - Albert's portfolio.txt
+            text: inputs/original/XP - Albert's portfolio.txt
           outgoingConnections:
             - output->"Read File" ecEklxZpVnZv4d8lLa1g4/path
           visualData: 10.447723238689875/496.8357176899988/330/2//
         '[MqSgBX7j9HDqr07FZ0NFh]:text "Text"':
           data:
-            text: C:\Users\blope\Downloads\XP Challenge v2\Input\XP - Macro analysis.txt
+            text: inputs/original/XP - Macro analysis.txt
           outgoingConnections:
             - output->"Read File" eAziWdaCvhUPtrmsowquf/path
           visualData: 32.75135087193208/1379.6570490664506/330/19//
@@ -280,8 +279,8 @@ data:
               In up to two pages (approx. 500 words), write a
               polished investment letter that:\r
 
-              - Opens with a short greeting and context (\"Prezado
-              João, segue o relatório mensal...\")\r
+              - Opens with a short greeting and context using the exact client name
+              supplied in the inputs. Never substitute another name.\r
 
               - Presents the **portfolio’s performance**,
               allocation\r
@@ -317,14 +316,17 @@ data:
               The output should be in well-formatted
               **Portuguese**. Use paragraphs (not bullet points), keep it
               concise but insightful, and avoid technical overload.\r
-\r
+              \r
               ### Reliability rules:\r
-\r
+              \r
+              - The client name is Albert da Silva. Address the letter to Albert da Silva exactly.\r
+              - Do not use any other client name. The first line must be exactly: Prezado Albert da Silva,\r
               - Use only facts present in the supplied inputs.\r
               - Never invent returns, dates, assets, benchmarks, or research signals.\r
               - Treat price-only calculations as proxies, not total portfolio returns.\r
               - Treat recommendations as items for advisor review, never as autonomous orders.\r
               - State material data limitations clearly.\r
+              - This is a draft for advisor review, not an autonomous recommendation.\r
 
               \r
 

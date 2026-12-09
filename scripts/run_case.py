@@ -6,7 +6,7 @@ from pathlib import Path
 
 from finance_challenge.extraction import Evidence
 from finance_challenge.ai import OpenAIResponsesTextGenerator, generate_with_optional_model
-from finance_challenge.letter import LetterEvidencePack, build_letter_prompt
+from finance_challenge.letter import LetterEvidencePack, build_letter_prompt, validate_letter_text
 from finance_challenge.macro import MacroOutlook, derive_asset_class_implications
 from finance_challenge.price_data import (
     EquityPosition,
@@ -68,12 +68,15 @@ def build_case_result(*, use_model: bool = True):
     ))
     generator = OpenAIResponsesTextGenerator.from_environment() if use_model else None
     model_error = None
+    model_validation = None
     try:
         model_output = generate_with_optional_model(prompt, generator)
     except Exception as exc:  # pragma: no cover - exercised only in live environments
         model_output = None
         model_error = type(exc).__name__
     if model_output:
+        validation_errors = validate_letter_text(model_output, "Albert da Silva")
+        model_validation = "passed" if not validation_errors else f"failed: {'; '.join(validation_errors)}"
         work_dir = ROOT / "work"
         work_dir.mkdir(exist_ok=True)
         (work_dir / "live_model_response.txt").write_text(model_output, encoding="utf-8")
@@ -90,6 +93,7 @@ def build_case_result(*, use_model: bool = True):
             else "skipped: OPENAI_API_KEY is not configured"
         ),
         "model_response_chars": len(model_output) if model_output else 0,
+        "model_validation": model_validation,
         "model_error": model_error,
     }
 def main():

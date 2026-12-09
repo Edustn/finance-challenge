@@ -26,7 +26,7 @@ def build_letter_prompt(pack: LetterEvidencePack, advisor_style: str = "clear an
     limitations = "\n".join(f"- {item}" for item in pack.limitations)
     return f"""Write a concise monthly investment letter in Brazilian Portuguese.
 
-Client: {pack.client_name}
+Client name (must be used exactly): {pack.client_name}
 Reference date: {pack.reference_date}
 Advisor communication style: {advisor_style}
 
@@ -34,6 +34,9 @@ Use only the evidence below. Do not add numbers, assets, dates, forecasts, or tr
 recommendations that are not present. Clearly distinguish observed performance from a
 price-only proxy and state material data limitations. Recommendations must be framed as
 items for advisor review, never as an autonomous order. Keep the letter within two pages.
+Address the letter to the client named above exactly; never substitute another name.
+If a value is a proxy or is not validated as total portfolio return, label it as such.
+The output is a draft for advisor review, not an autonomous recommendation.
 
 Performance context:
 {pack.performance_summary}
@@ -50,3 +53,17 @@ Known limitations:
 Evidence:
 {evidence_lines}
 """
+
+
+def validate_letter_text(text: str, expected_client_name: str) -> tuple[str, ...]:
+    """Validate basic identity and safety boundaries before rendering a letter."""
+
+    errors: list[str] = []
+    if not text.strip():
+        errors.append("letter text must not be empty")
+    if expected_client_name.strip() and expected_client_name not in text:
+        errors.append("letter must contain the expected client name")
+    lowered = text.lower()
+    if "ordem autônoma" in lowered or "ordem automatica" in lowered:
+        errors.append("letter must not present an autonomous order")
+    return tuple(errors)
