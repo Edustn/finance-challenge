@@ -7,6 +7,12 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 
 
+XP_NAVY = "111827"
+XP_YELLOW = "FFCC00"
+XP_LIGHT = "F4F6F8"
+XP_MUTED = "64748B"
+
+
 ROOT = Path(__file__).parents[1]
 OUTPUTS = ROOT / "outputs"
 
@@ -20,22 +26,88 @@ def set_cell_shading(cell, fill):
 
 def setup_document(doc):
     section = doc.sections[0]
-    section.top_margin = Inches(0.7)
-    section.bottom_margin = Inches(0.7)
-    section.left_margin = Inches(0.8)
-    section.right_margin = Inches(0.8)
+    section.top_margin = Inches(0.55)
+    section.bottom_margin = Inches(0.55)
+    section.left_margin = Inches(0.65)
+    section.right_margin = Inches(0.65)
     normal = doc.styles["Normal"]
     normal.font.name = "Arial"
-    normal.font.size = Pt(10.5)
-    normal.paragraph_format.space_after = Pt(5)
-    normal.paragraph_format.line_spacing = 1.08
+    normal.font.size = Pt(9.5)
+    normal.font.color.rgb = RGBColor.from_string(XP_NAVY)
+    normal.paragraph_format.space_after = Pt(4)
+    normal.paragraph_format.line_spacing = 1.04
     for name in ("Title", "Heading 1", "Heading 2"):
         style = doc.styles[name]
         style.font.name = "Arial"
-        style.font.color.rgb = RGBColor(23, 59, 103)
-    doc.styles["Title"].font.size = Pt(18)
-    doc.styles["Heading 1"].font.size = Pt(13)
-    doc.styles["Heading 2"].font.size = Pt(11)
+        style.font.color.rgb = RGBColor.from_string(XP_NAVY)
+    doc.styles["Title"].font.size = Pt(17)
+    doc.styles["Heading 1"].font.size = Pt(11.5)
+    doc.styles["Heading 1"].font.bold = True
+    doc.styles["Heading 1"].paragraph_format.space_before = Pt(8)
+    doc.styles["Heading 1"].paragraph_format.space_after = Pt(3)
+    doc.styles["Heading 2"].font.size = Pt(10)
+
+
+def add_brand_header(doc, title, subtitle):
+    header = doc.sections[0].header
+    table = header.add_table(rows=1, cols=2, width=Inches(7.2))
+    table.columns[0].width = Inches(0.72)
+    table.columns[1].width = Inches(6.48)
+    mark = table.cell(0, 0)
+    set_cell_shading(mark, XP_YELLOW)
+    mark.vertical_alignment = 1
+    p = mark.paragraphs[0]
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    run = p.add_run("XP")
+    run.bold = True
+    run.font.name = "Arial"
+    run.font.size = Pt(18)
+    run.font.color.rgb = RGBColor.from_string(XP_NAVY)
+    info = table.cell(0, 1)
+    p = info.paragraphs[0]
+    p.paragraph_format.space_after = Pt(0)
+    run = p.add_run(title.upper())
+    run.bold = True
+    run.font.name = "Arial"
+    run.font.size = Pt(9)
+    run.font.color.rgb = RGBColor.from_string(XP_NAVY)
+    p = info.add_paragraph()
+    p.paragraph_format.space_after = Pt(0)
+    run = p.add_run(subtitle)
+    run.font.name = "Arial"
+    run.font.size = Pt(8)
+    run.font.color.rgb = RGBColor.from_string(XP_MUTED)
+
+
+def add_metadata_table(doc, values):
+    table = doc.add_table(rows=1, cols=len(values))
+    table.autofit = True
+    for cell, (label, value) in zip(table.rows[0].cells, values):
+        set_cell_shading(cell, XP_LIGHT)
+        p = cell.paragraphs[0]
+        p.paragraph_format.space_after = Pt(0)
+        label_run = p.add_run(f"{label.upper()}\n")
+        label_run.bold = True
+        label_run.font.size = Pt(7)
+        label_run.font.color.rgb = RGBColor.from_string(XP_MUTED)
+        value_run = p.add_run(value)
+        value_run.bold = True
+        value_run.font.size = Pt(9)
+        value_run.font.color.rgb = RGBColor.from_string(XP_NAVY)
+    doc.add_paragraph().paragraph_format.space_after = Pt(0)
+
+
+def add_callout(doc, text):
+    table = doc.add_table(rows=1, cols=1)
+    cell = table.cell(0, 0)
+    set_cell_shading(cell, "FFF4BF")
+    p = cell.paragraphs[0]
+    p.paragraph_format.space_after = Pt(0)
+    run = p.add_run(text)
+    run.bold = True
+    run.font.size = Pt(9.5)
+    run.font.color.rgb = RGBColor.from_string(XP_NAVY)
+    doc.add_paragraph().paragraph_format.space_after = Pt(0)
 
 
 def add_footer(doc, text):
@@ -44,17 +116,15 @@ def add_footer(doc, text):
     run = footer.add_run(text)
     run.font.name = "Arial"
     run.font.size = Pt(8)
-    run.font.color.rgb = RGBColor(100, 116, 139)
+    run.font.color.rgb = RGBColor.from_string(XP_MUTED)
 
 
 def create_letter():
     doc = Document()
     setup_document(doc)
-    title = doc.add_paragraph(style="Title")
-    title.add_run("Relatório mensal de investimentos")
-    meta = doc.add_paragraph()
-    meta.add_run("Albert da Silva\n").bold = True
-    meta.add_run("Data de referência: 7 de maio de 2025")
+    add_brand_header(doc, "Relatório mensal de investimentos", "Evidence-first advisor copilot")
+    doc.add_paragraph(style="Title").add_run("Relatório mensal de investimentos")
+    add_metadata_table(doc, [("Cliente", "Albert da Silva"), ("Referência", "7 mai 2025"), ("Perfil", "Moderado")])
     doc.add_paragraph("Prezado Albert,")
     doc.add_paragraph(
         "Este é o seu acompanhamento mensal de investimentos. Nosso objetivo é conectar o desempenho observado da carteira ao seu perfil moderado, aos seus objetivos de médio e longo prazo e ao cenário econômico, sempre com revisão do seu assessor antes de qualquer decisão."
@@ -86,7 +156,10 @@ def create_letter():
 def create_report():
     doc = Document()
     setup_document(doc)
+    add_brand_header(doc, "Technical report", "AI financial advisor proof of concept")
     doc.add_paragraph("Technical report — AI financial advisor POC", style="Title")
+    add_metadata_table(doc, [("Case", "Enter AI Deployment"), ("Data", "7 May 2025"), ("Status", "Advisor review")])
+    add_callout(doc, "Core outcome: auditable calculations first, optional AI for interpretation and communication.")
     doc.add_heading("Scope and main issues", level=1)
     doc.add_paragraph(
         "The original workflow is useful as a communication baseline, but it treats heterogeneous inputs as if they had the same reliability. The portfolio snapshot contains stale fund valuation dates, a fixed-income maturity date earlier than the snapshot date, and no complete monthly cash-flow or dividend history. The supplied CSV contains comparable prices only; it cannot establish a total portfolio return. Recommendations also need an attributable research signal and suitability checks instead of being inferred from price movement alone."
