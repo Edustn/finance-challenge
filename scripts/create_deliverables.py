@@ -133,9 +133,9 @@ def add_kpi_cards(doc, cards):
 
 
 def add_numeric_trace(doc):
-    doc.add_heading("Numeric trace — supplied case", level=1)
+    doc.add_heading("Resultado por ativo", level=1)
     doc.add_paragraph(
-        "The table below reproduces the constant-quantity diagnostic from the supplied portfolio snapshot and price CSV. It is the auditable numerical path used by the workflow; it is not a total-return calculation."
+        "Proxy de impacto de preço com quantidade atual. Leitura rápida: HAPV3 e LREN3 puxaram o resultado para cima; MRFG3 compensou parte relevante; ARZZ3 ficou estável."
     )
     table = doc.add_table(rows=1, cols=5)
     headers = ["Asset", "Qty", "Previous", "Current", "Change / return"]
@@ -256,33 +256,28 @@ def create_report():
     doc.add_paragraph("Technical report — AI financial advisor POC", style="Title")
     add_metadata_table(doc, [("Case", "Enter AI Deployment"), ("Data", "7 May 2025"), ("Status", "Advisor review")])
     add_kpi_cards(doc, [("Posições", "4", XP_BLUE), ("Testes", "25", XP_YELLOW), ("Guardrail", "Human-in-loop", XP_GREEN)])
-    add_callout(doc, "Core outcome: auditable calculations first, optional AI for interpretation and communication.")
-    doc.add_heading("Scope and main issues", level=1)
+    add_callout(doc, "RESULTADO EXECUTIVO: proxy de ações +R$ 1.925,97 (+3,30%). Recomendação atual: HOLD / REVISAR — nenhuma compra ou venda foi inventada.")
+    doc.add_heading("1. O que aconteceu", level=1)
     doc.add_paragraph(
-        "The original workflow is useful as a communication baseline, but it treats heterogeneous inputs as if they had the same reliability. The portfolio snapshot contains stale fund valuation dates, a fixed-income maturity date earlier than the snapshot date, and no complete monthly cash-flow or dividend history. The supplied CSV contains comparable prices only; it cannot establish a total portfolio return. Recommendations also need an attributable research signal and suitability checks instead of being inferred from price movement alone."
-    )
-    doc.add_heading("Approach and rationale", level=1)
-    doc.add_paragraph(
-        "The implementation uses a hybrid workflow. Deterministic code handles parsing of known structured data, decimal arithmetic, coverage checks, allocation and maturity warnings, constant-quantity price-impact diagnostics, concentration limits, and recommendation gates. A provider-agnostic extraction contract is available for semi-structured text or PDFs. It requires provenance, confidence, missing fields, and ambiguities before the data can enter calculations."
-    )
-    doc.add_paragraph(
-        "The language-model boundary receives only a validated evidence pack. Its role is to interpret supplied research and draft a concise Portuguese client letter. It is not allowed to invent numbers, dates, assets, forecasts, or trades. A deterministic template controls the layout, disclaimer, advisor signature, and two-page constraint. Advisor review remains mandatory."
-    )
-    doc.add_heading("Current result", level=1)
-    doc.add_paragraph(
-        "For the four equity positions with prices and quantities, the system produces a constant-quantity price-impact proxy. It reports the proxy as such and excludes funds and fixed income when comparable monthly valuations are unavailable. With no attributable research signals in the supplied materials, the recommendation engine returns hold or review rather than fabricating buy/sell actions."
+        "Foram processadas 4 posições com preço e quantidade disponíveis. A proxy passou de R$ 58.382,08 para R$ 60.308,05, uma diferença de +R$ 1.925,97. Isso não é a rentabilidade oficial da carteira: fundos, renda fixa, aportes, resgates, dividendos, taxas e datas completas ainda não estão reconciliados."
     )
     add_numeric_trace(doc)
-    doc.add_paragraph(
-        "Macro inputs used in the evidence pack: projected IPCA 2025 of 6,1%, Selic of 15,5%, GDP growth of 2,0% and USD/BRL of 6,2. The implications are contextual only; they do not override suitability, research attribution or advisor review."
-    )
-    doc.add_heading("One-month evolution plan", level=1)
+    doc.add_heading("3. O que exige atenção", level=1)
     for item in [
-        "Connect approved portfolio and research sources, with schema versioning and reconciliation against the advisor's system of record.",
-        "Add valuation history, cash-flow and dividend treatment, benchmark comparison, and a reproducible total-return calculation.",
-        "Evaluate extraction accuracy on representative PDFs and add human review queues for low-confidence fields.",
-        "Add offline prompt evaluations for factuality, suitability, tone, page length, audit logs, and production monitoring.",
-        "Measure advisor time saved, review rate, correction rate, client engagement, NPS, and share-of-wallet impact before scaling.",
+        "Dados: fundos aparecem com datas antigas e há um CDB com vencimento anterior à data do retrato.",
+        "Recomendação: sem sinal de research atribuível por ativo, o motor bloqueia BUY/SELL e mantém HOLD/REVISAR.",
+        "Cenário: IPCA 6,1%, Selic 15,5%, PIB 2,0% e USD/BRL 6,2% são contexto, não gatilhos automáticos.",
+    ]:
+        doc.add_paragraph(item, style="List Bullet")
+    doc.add_heading("4. Como a solução decide", level=1)
+    doc.add_paragraph(
+        "Código determinístico calcula, valida e bloqueia inconsistências. A IA opcional apenas extrai dados não estruturados e redige a carta a partir de evidências aprovadas. O assessor permanece no circuito antes de qualquer comunicação ou movimentação."
+    )
+    doc.add_heading("5. Próximo passo", level=1)
+    for item in [
+        "Atualizar as cotações e datas dos fundos e da renda fixa.",
+        "Reconciliar aportes, resgates, dividendos e taxas para calcular retorno total.",
+        "Anexar research atribuível antes de liberar uma recomendação de compra ou venda.",
     ]:
         doc.add_paragraph(item, style="List Number")
     add_footer(doc, "Enter AI Deployment case — technical report")
